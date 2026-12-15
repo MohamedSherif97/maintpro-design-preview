@@ -27,7 +27,7 @@ body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"lnum" 1;overflow:hidden}
 
 /* ---------- shell ---------- */
-#app{position:relative;width:100%;height:100dvh;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;
+#app{position:relative;width:100%;height:100dvh;background:var(--bg);overflow:clip;display:flex;flex-direction:column;
   margin:0 auto;max-width:430px}
 @media (min-width:520px){
   body{background:#E8EAF1;display:grid;place-items:center}
@@ -40,7 +40,7 @@ body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink
 .screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
 .screen.on{display:flex}
 .screen.anim{animation:pop .26s cubic-bezier(.2,.7,.3,1)}
-@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:.001}to{opacity:1}}
 
 .scroll{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:0 18px 26px;-webkit-overflow-scrolling:touch}
 .scroll.pb{padding-bottom:120px}
@@ -139,9 +139,9 @@ body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink
 .scrim{position:absolute;inset:0;background:rgba(17,21,39,.44);opacity:0;pointer-events:none;transition:opacity .24s;z-index:30}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:absolute;inset-inline:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;z-index:40;
-  transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.8,.25,1);max-height:88%;overflow-y:auto;
+  transform:translateY(102%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.25,1),visibility 0s .3s;max-height:88%;overflow-y:auto;
   padding:8px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(17,21,39,.18)}
-.sheet.on{transform:none}
+.sheet.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.25,1)}
 .grab{width:38px;height:4px;border-radius:99px;background:#DCE0EA;margin:2px auto 14px}
 .sheet h3{margin:0 0 2px;font-size:16px;font-weight:800;letter-spacing:-.2px}
 .sheet .sub{margin:0 0 14px;font-size:11.5px;font-weight:600;color:var(--mut)}
@@ -586,6 +586,7 @@ function go(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on','anim')});
   var el=document.getElementById(id);
   el.classList.add('on');void el.offsetWidth;el.classList.add('anim');
+  setTimeout(function(){el.classList.remove('anim')},320);
   scr=id;
   document.getElementById('bar').style.display = (id==='s-quote')?'none':'flex';
   document.querySelectorAll('.tab').forEach(function(t){
@@ -593,6 +594,7 @@ function go(id){
   });
   var sc=el.querySelector('.scroll'); if(sc) sc.scrollTop=0;
   window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0;
+  var ap=document.getElementById('app'); if(ap) ap.scrollTop=0;
   setTimeout(function(){ var c=el.querySelector('.scroll'); if(c) c.scrollTop=0; },80);
   closeSheets();
 }
@@ -601,6 +603,7 @@ function openSheet(id){
   document.querySelectorAll('.sheet').forEach(function(s){s.classList.remove('on')});
   document.getElementById(id).classList.add('on');
   window.scrollTo(0,0);
+  var ap2=document.getElementById('app'); if(ap2) ap2.scrollTop=0;
 }
 function closeSheets(){
   document.getElementById('scrim').classList.remove('on');
